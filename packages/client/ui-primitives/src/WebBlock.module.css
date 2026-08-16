@@ -50,6 +50,10 @@
   flex-direction: column;
   gap: 10px;
   max-height: 320px;
+  /* overflow-y makes this a scroll container; overflow-x stays auto so an
+     unexpectedly wide marker scrolls instead of clipping (the em padding
+     covers the shipped marker widths; auto is the defensive fallback). */
+  overflow-x: auto;
   overflow-y: auto;
 }
 

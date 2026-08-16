@@ -65,6 +65,9 @@
  * staying short. */
 .scrollable {
   max-height: calc(100vh - 24px);
+@supports (height: 100dvh) {
+  max-height: calc(100dvh - 24px);
+}
 }
 
 .viewport {
@@ -109,6 +112,14 @@
   line-height: 22px;
   color: var(--dsw-alias-label-primary);
   text-align: left;
+}
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .item {
+    min-height: var(--dsw-touch-target);
+  }
 }
 
 .item:hover:not(:disabled) {

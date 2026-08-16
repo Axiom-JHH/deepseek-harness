@@ -963,6 +963,15 @@
   line-height: 18px;
 }
 
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .close {
+    min-width: var(--dsw-touch-target);
+    min-height: var(--dsw-touch-target);
+  }
+}
+
 .close:hover {
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-interactive-bg-hover);

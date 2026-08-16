@@ -148,6 +148,15 @@
   height: 36px;
 }
 
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .collapsed .iconButton {
+    width: var(--dsw-touch-target);
+    height: var(--dsw-touch-target);
+  }
+}
+
 /* Rail logo swap: collapsed, the toggle rests as the whale mark (brand ink,
    no hover circle) and hovering reveals the panel icon — the expand
    affordance (figma sidebar-hover flow). Expanded it is a plain panel icon. */

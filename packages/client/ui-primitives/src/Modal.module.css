@@ -26,6 +26,9 @@
   flex-direction: column;
   gap: 20px;
   width: min(380px, 100%);
+  /* Height cap keeps the card inside the viewport (mobile URL bars shrink
+     the visual viewport; dvh follows it, 100vh is the fallback). */
+  max-height: calc(100vh - 48px);
   padding: 0 0 24px;
   overflow: hidden;
   border: 1px solid var(--dsw-alias-border-inverted);
@@ -34,10 +37,19 @@
   box-shadow: var(--dsw-shadow-lv3);
 }
 
+@supports (height: 100dvh) {
+  .dialog {
+    max-height: calc(100dvh - 48px);
+  }
+}
+
 .content {
   display: flex;
   flex-direction: column;
   width: 100%;
+  /* Scrolls only when the capped height forces it. */
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Header row (figma Title row): pad l24/t22/r14/b12, SPACE_BETWEEN —
@@ -70,6 +82,15 @@
   background: transparent;
   cursor: pointer;
   color: var(--dsw-alias-label-secondary);
+}
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .close {
+    min-width: var(--dsw-touch-target);
+    min-height: var(--dsw-touch-target);
+  }
 }
 
 .close:hover {

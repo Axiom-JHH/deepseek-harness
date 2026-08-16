@@ -21,6 +21,9 @@
   position: relative;
   max-width: min(100%, 1600px);
   max-height: calc(100vh - 80px);
+@supports (height: 100dvh) {
+  max-height: calc(100dvh - 80px);
+}
   object-fit: contain;
   border-radius: 12px;
   background: var(--dsw-specific-input-major);
@@ -41,4 +44,13 @@
   background: var(--dsw-specific-input-major);
   color: var(--dsw-alias-label-primary);
   cursor: pointer;
+}
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .close {
+    width: var(--dsw-touch-target);
+    height: var(--dsw-touch-target);
+  }
 }

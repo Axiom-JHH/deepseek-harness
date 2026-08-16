@@ -71,6 +71,9 @@
   flex-direction: column;
   width: min(240px, calc(100vw - 32px));
   max-height: min(360px, calc(100vh - 96px));
+@supports (height: 100dvh) {
+  max-height: min(360px, calc(100dvh - 96px));
+}
   overflow: hidden;
   padding: 4px;
   /* Surface tokens match the Menu primitive card (ui-primitives
@@ -163,6 +166,14 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .option {
+    min-height: var(--dsw-touch-target);
+  }
 }
 
 .option:hover:not(:disabled),

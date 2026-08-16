@@ -76,6 +76,9 @@
   display: flex;
   width: 800px;
   height: min(800px, calc(100vh - 48px));
+@supports (height: 100dvh) {
+  height: min(800px, calc(100dvh - 48px));
+}
   max-width: calc(100vw - 48px);
   border-radius: 24px;
   overflow: hidden;
@@ -201,6 +204,15 @@
   background: transparent;
   cursor: pointer;
   color: var(--dsw-alias-label-primary);
+}
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .close {
+    min-width: var(--dsw-touch-target);
+    min-height: var(--dsw-touch-target);
+  }
 }
 
 .close:hover {
