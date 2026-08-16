@@ -235,6 +235,7 @@ function mount(
       : (opts?.fallback ?? null)
   )) as ConversationRootProps['renderSlotChain']
   const props: ConversationRootProps = {
+    mode: 'desktop',
     sessionId: SID,
     SessionProvider: ({ children }) => children(SID),
     useSession,
