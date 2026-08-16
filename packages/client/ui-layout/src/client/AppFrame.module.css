@@ -122,6 +122,17 @@
    The columns stay mounted (desktop mounting contract); only their
    positioning changes. Widths follow the columns.ts constants (DRAWER_MAX_WIDTH,
    min(70dvh, 640px) sheet height) — keep the two sides in sync. */
+/* The fixed-position sidebar leaves the grid flow at mobile widths, so the
+   in-flow occupants must pin their columns explicitly — auto-placement would
+   otherwise drop the center column into the zero-width first track. */
+.frame[data-mode='mobile'] .centerCol {
+  grid-column: 2;
+}
+
+.frame[data-mode='mobile'] .detailsCol {
+  grid-column: 3;
+}
+
 .frame[data-mode='mobile'] .sidebarCol {
   position: fixed;
   top: 0;
