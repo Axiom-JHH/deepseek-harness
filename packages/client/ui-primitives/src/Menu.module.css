@@ -114,6 +114,14 @@
   text-align: left;
 }
 
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .item {
+    min-height: var(--dsw-touch-target);
+  }
+}
+
 .item:hover:not(:disabled) {
   background: var(--dsw-alias-interactive-bg-hover);
 }

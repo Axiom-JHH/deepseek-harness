@@ -45,3 +45,12 @@
   color: var(--dsw-alias-label-primary);
   cursor: pointer;
 }
+
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .close {
+    width: var(--dsw-touch-target);
+    height: var(--dsw-touch-target);
+  }
+}

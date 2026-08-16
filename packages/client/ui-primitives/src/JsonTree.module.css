@@ -188,6 +188,16 @@
   user-select: none;
 }
 
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .expander {
+    /* Hit area grows to the touch floor while the 8x16 glyph stays put. */
+    padding: 18px;
+    margin: -18px;
+  }
+}
+
 .expander::before {
   width: 0;
   height: 0;

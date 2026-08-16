@@ -168,6 +168,14 @@
   cursor: pointer;
 }
 
+/* Coarse pointers get the 44px hit-area floor (--dsw-touch-target,
+   web-styling.md interaction capability rule). */
+@media (pointer: coarse) {
+  .option {
+    min-height: var(--dsw-touch-target);
+  }
+}
+
 .option:hover:not(:disabled),
 .option:focus-visible {
   background: var(--dsw-alias-interactive-bg-hover);
