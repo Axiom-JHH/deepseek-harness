@@ -20,6 +20,16 @@
 - 呈现规则写在 CSS 中。React 内联样式可以传递组件局部自定义属性值，但不得编码主题分支。
 - 添加过渡动画或仅悬停可见的控件时，保留清晰可见的键盘焦点和减少动态效果行为。
 
+## 响应式与触控
+
+布局断点属于 [`ui-layout`](../packages/client/ui-layout/README.md) 的布局事实，通过 owner props 传给组件——功能组件不得自行推导断点。CSS 媒体查询仅允许本节记录的三种用途；采用任何其他媒体查询类别必须先记录到本节（[样式系统笔记](../.agents/notes/implemented/process/2026-07-19-web-styling-system.md)）。
+
+- **交互能力**——`@media (hover: hover) and (pointer: fine)` 守卫仅悬停可见的控件；粗指针下控件保持常显或通过点按打开。每个仅悬停显隐都要保留 `focus-within` 键盘可见兜底（MessageIconActions 为范本）。`@media (pointer: coarse)` 同时把交互命中区提高到至少 `var(--dsw-touch-target)`（44px）。
+- **减少动态效果**——仅 `prefers-reduced-motion`，保持不变。
+- **视口呈现**——`@media (max-width: …)` 仅用于局部呈现（卡片堆叠、对话框）；它不得决定框架结构或面板模式，那些属于 ui-layout 的断点常量。
+
+视口尺寸使用动态单位并带双声明降级（先 `height: 100vh`，再 `@supports (height: 100dvh) { height: 100dvh }`），因为 Safari 15 及更早版本不支持 `dvh`。安全区嵌入量在主题样式表中一次性解析为 `--dsw-safe-{top,right,bottom,left}`，只在必须避开刘海或手势条的表面上消费。shell 基础层拥有触控默认值（点按高亮、回弹滚动、双击缩放）；功能包不得重复定义。
+
 ## 变更系统
 
 在所属 `ui-theme` 样式表中添加或修改共享 token，然后在功能包中使用其语义别名。公共样式约定发生变化时，更新所属包的参考文档。视觉行为遵循[测试策略](testing.md)；[样式系统 Agent Note](../.agents/notes/implemented/process/2026-07-19-web-styling-system.md) 记录框架依据。
