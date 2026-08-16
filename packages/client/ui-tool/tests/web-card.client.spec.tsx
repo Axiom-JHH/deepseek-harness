@@ -221,6 +221,7 @@ describe('DetailsPanel web Output section', () => {
     })
     return render(
       <DetailsPanel
+        mode="desktop"
         SessionProvider={SessionProviderStub}
         renderSlot={renderToolDetails(t)}
         sessionId={SID}
