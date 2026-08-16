@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  CENTER_MIN, clampWidth, computeColumns,
+  CENTER_MIN, clampWidth, computeColumns, modeOf,
   DETAILS_DEFAULT, DETAILS_MIN, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_MIN,
+  MOBILE_BREAKPOINT, SIDEBAR_AUTO_COLLAPSE,
 } from '@deepseek-ai/dsh-client-ui-layout/src/client/columns.ts'
 
 // Numeric preference form (0 = closed); helpers keep the scenario names readable.
@@ -91,5 +92,24 @@ describe('computeColumns — degenerate viewports', () => {
     // Reaches step 3's auto-close with the compact rail sidebar.
     expect(computeColumns(500, closed(300), open(DETAILS_DEFAULT)))
       .toEqual({ sidebar: SIDEBAR_COLLAPSED, center: 500 - SIDEBAR_COLLAPSED, details: 0 })
+  })
+})
+
+describe('modeOf', () => {
+  it('desktop at and above the wide breakpoint', () => {
+    expect(modeOf(SIDEBAR_AUTO_COLLAPSE)).toBe('desktop')
+    expect(modeOf(1440)).toBe('desktop')
+  })
+
+  it('tablet between the mobile and wide breakpoints', () => {
+    expect(modeOf(MOBILE_BREAKPOINT)).toBe('tablet')
+    expect(modeOf(800)).toBe('tablet')
+    expect(modeOf(SIDEBAR_AUTO_COLLAPSE - 1)).toBe('tablet')
+  })
+
+  it('mobile below the mobile breakpoint', () => {
+    expect(modeOf(MOBILE_BREAKPOINT - 1)).toBe('mobile')
+    expect(modeOf(390)).toBe('mobile')
+    expect(modeOf(0)).toBe('mobile')
   })
 })

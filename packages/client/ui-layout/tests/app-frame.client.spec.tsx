@@ -150,8 +150,8 @@ describe('AppFrame', () => {
     expect(keys).toContain('conversation')
     expect(keys).toContain('details')
     expect(keys).not.toContain('conversation.empty')
-    expect(slotCalls.find(c => c.key === 'conversation')!.props).toEqual({})
-    expect(slotCalls.find(c => c.key === 'details')!.props).toEqual({})
+    expect(slotCalls.find(c => c.key === 'conversation')!.props).toEqual({ mode: 'desktop' })
+    expect(slotCalls.find(c => c.key === 'details')!.props).toEqual({ mode: 'desktop' })
   })
 
   it('keeps the conversation slot mounted while no session is current', () => {
@@ -216,7 +216,7 @@ describe('AppFrame', () => {
 
   it('sidebar slot receives live concession output as owner props', () => {
     const { slotCalls } = mountFrame()
-    expect(slotCalls.find(c => c.key === 'sidebar')!.props).toEqual({ collapsed: false, width: 280 })
+    expect(slotCalls.find(c => c.key === 'sidebar')!.props).toEqual({ collapsed: false, width: 280, mode: 'desktop' })
   })
 
   it('sidebar drag widens through rAF-batched pointer moves', () => {
@@ -258,7 +258,7 @@ describe('AppFrame', () => {
     expect(getByTestId('sidebar-content')).toBeTruthy()
     expect(frame.hasAttribute('data-sidebar-collapsed')).toBe(true)
     const lastSidebarCall = slotCalls.filter(c => c.key === 'sidebar').at(-1)!
-    expect(lastSidebarCall.props).toEqual({ collapsed: true, width: SIDEBAR_COLLAPSED })
+    expect(lastSidebarCall.props).toEqual({ collapsed: true, width: SIDEBAR_COLLAPSED, mode: 'desktop' })
   })
 
   it('viewport shrink triggers the concession chain via ResizeObserver', () => {
@@ -290,7 +290,7 @@ describe('AppFrame — narrow-viewport auto-collapse', () => {
     const { frame, slotCalls } = mountFrame()
     expect(tracks(frame)).toEqual([SIDEBAR_COLLAPSED, 0])
     expect(frame.hasAttribute('data-sidebar-collapsed')).toBe(true)
-    expect(slotCalls.filter(c => c.key === 'sidebar').at(-1)!.props).toEqual({ collapsed: true, width: SIDEBAR_COLLAPSED })
+    expect(slotCalls.filter(c => c.key === 'sidebar').at(-1)!.props).toEqual({ collapsed: true, width: SIDEBAR_COLLAPSED, mode: 'tablet' })
     expect(frame.querySelectorAll('[class*="handle"]')).toHaveLength(0)
   })
 
@@ -394,5 +394,53 @@ describe('AppFrame — unmount with an in-flight resize frame', () => {
     frameWidth = 1250
     act(() => { fireResize?.(); fireResize?.(); vi.advanceTimersByTime(20) })
     expect(tracks(frame)).toEqual([280, 330])
+  })
+})
+
+describe('AppFrame — mobile mode', () => {
+  it('renders a full-width center with the sidebar as a collapsed off-canvas drawer', () => {
+    frameWidth = 390
+    const { frame, slotCalls } = mountFrame()
+    expect(frame.getAttribute('data-mode')).toBe('mobile')
+    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+    expect(frame.hasAttribute('data-drawer-open')).toBe(false)
+    expect(frame.querySelectorAll('[class*="handle"]')).toHaveLength(0)
+    const sidebar = slotCalls.find(c => c.key === 'sidebar')!.props as { collapsed: boolean; mode: string }
+    expect(sidebar).toMatchObject({ collapsed: true, mode: 'mobile' })
+    expect(slotCalls.find(c => c.key === 'conversation')!.props).toEqual({ mode: 'mobile' })
+    expect(slotCalls.find(c => c.key === 'details')!.props).toEqual({ mode: 'mobile' })
+  })
+
+  it('toggle opens the drawer without squeezing the center track', () => {
+    frameWidth = 390
+    const { frame, instance } = mountFrame()
+    act(() => { instance.actions.toggleSidebar() })
+    expect(frame.getAttribute('data-drawer-open')).toBe('true')
+    // The drawer is fixed-positioned: the grid keeps the full-width center.
+    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+  })
+
+  it('scrim tap closes the drawer; Escape closes it too', () => {
+    frameWidth = 390
+    const { frame, instance, container } = mountFrame()
+    act(() => { instance.actions.toggleSidebar() })
+    const scrim = container.querySelector('[class*="scrim"]')
+    expect(scrim).not.toBeNull()
+    act(() => { scrim!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+    expect(frame.hasAttribute('data-drawer-open')).toBe(false)
+    act(() => { instance.actions.toggleSidebar() })
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+    expect(frame.hasAttribute('data-drawer-open')).toBe(false)
+  })
+
+  it('details opens as a bottom sheet with its own scrim', () => {
+    frameWidth = 390
+    const { frame, instance, container } = mountFrame()
+    act(() => { instance.actions.openDetails() })
+    expect(frame.getAttribute('data-details-open')).toBe('true')
+    expect(container.querySelector('[class*="sheetScrim"]')).not.toBeNull()
+    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+    act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
+    expect(frame.hasAttribute('data-details-open')).toBe(false)
   })
 })

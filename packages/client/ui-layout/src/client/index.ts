@@ -11,6 +11,7 @@ import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 import type {} from '@deepseek-ai/dsh-client-ui-theme/client'
 import type { PanelActions } from './service.ts'
 import { AppFrame } from './AppFrame.tsx'
+import type { LayoutMode } from './columns.ts'
 import { createLayoutStore } from './stores.ts'
 import { LayoutController } from './service.ts'
 import { ThemePresenter } from './theme-presenter.ts'
@@ -96,13 +97,25 @@ export interface SidebarOwnerProps {
   collapsed: boolean
   /** Rendered column width in px (SIDEBAR_COLLAPSED when collapsed). */
   width: number
+  /**
+   * Surface presentation mode. At mobile widths the column renders as an
+   * off-canvas drawer over the center column and `collapsed` flips the
+   * drawer open state; desktop/tablet keep the in-flow column semantics.
+   */
+  mode: LayoutMode
 }
 
 /** Conversation owner share: business state and actions belong to the registrant. */
-export interface ConvOwnerProps {}
+export interface ConvOwnerProps {
+  /** Surface presentation mode (mobile renders the column full-width with the sidebar as a drawer). */
+  mode: LayoutMode
+}
 
-/** Details owner share: empty — sessionId arrives as a framework-standard prop. */
-export interface DetailsOwnerProps {}
+/** Details owner share: sessionId arrives as a framework-standard prop. */
+export interface DetailsOwnerProps {
+  /** Surface presentation mode (mobile renders the panel as a bottom sheet). */
+  mode: LayoutMode
+}
 
 /** Required services (cordis fiber inject — the loader passes all module exports as an object plugin). */
 export const inject = ['slots', 'theme']

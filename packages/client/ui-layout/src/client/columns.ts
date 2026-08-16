@@ -11,6 +11,11 @@
  * The SIDEBAR_AUTO_COLLAPSE breakpoint is consumed by AppFrame, which decides
  * the effective sidebar preference before solving; the solver itself stays
  * breakpoint-free.
+ *
+ * Layout mode: modeOf(viewport) derives the surface mode (desktop / tablet /
+ * mobile) from the frame width. The mode decides presentation semantics in
+ * AppFrame (drawer and bottom sheet at mobile widths) and is broadcast to the
+ * frame's slot occupants as an owner param; the solver does not branch on it.
  */
 
 /** Resolved widths for one frame; center may drop below CENTER_MIN only at the final fallback. */
@@ -37,6 +42,34 @@ export const DETAILS_MIN = 300
 export const DETAILS_MAX = 520
 /** Details width before any user drag. */
 export const DETAILS_DEFAULT = 360
+/** Viewport width below which the surface enters mobile mode (drawer sidebar,
+ * bottom-sheet details); tablet (rail auto-collapse) spans from here up to
+ * SIDEBAR_AUTO_COLLAPSE. */
+export const MOBILE_BREAKPOINT = 768
+/** Mobile drawer width ceiling; the drawer renders min(DRAWER_MAX_WIDTH, 80vw)
+ * via CSS min(). */
+export const DRAWER_MAX_WIDTH = 280
+
+/**
+ * The surface presentation mode derived from the frame width. desktop keeps
+ * the three columns; tablet auto-collapses the sidebar to the rail; mobile
+ * renders the sidebar as a drawer and details as a bottom sheet (AppFrame
+ * owns those presentation branches).
+ */
+export type LayoutMode = 'desktop' | 'tablet' | 'mobile'
+
+/**
+ * Derive the layout mode for one frame width. Pure: a function of the width
+ * only, so crossing a breakpoint in either direction flips the mode without
+ * hysteresis.
+ * @param viewport - available frame width in px.
+ * @returns the surface mode at that width.
+ */
+export function modeOf(viewport: number): LayoutMode {
+  if (viewport >= SIDEBAR_AUTO_COLLAPSE) return 'desktop'
+  if (viewport >= MOBILE_BREAKPOINT) return 'tablet'
+  return 'mobile'
+}
 
 /**
  * Clamp a panel width into its contract range.

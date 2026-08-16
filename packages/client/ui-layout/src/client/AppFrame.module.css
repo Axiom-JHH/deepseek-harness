@@ -117,3 +117,64 @@
 .overlayLayer > * {
   pointer-events: auto;
 }
+
+/* ── mobile mode: off-canvas drawer sidebar + bottom-sheet details ──────────
+   The columns stay mounted (desktop mounting contract); only their
+   positioning changes. Widths follow the columns.ts constants (DRAWER_MAX_WIDTH,
+   min(70dvh, 640px) sheet height) — keep the two sides in sync. */
+.frame[data-mode='mobile'] .sidebarCol {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  width: min(280px, 80vw);
+  transform: translateX(-100%);
+  border-right: 1px solid var(--dsw-alias-border-l1);
+  transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+}
+
+.frame[data-mode='mobile'][data-drawer-open] .sidebarCol {
+  transform: translateX(0);
+}
+
+.frame[data-mode='mobile'] .detailsCol {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  height: min(70dvh, 640px);
+  border-left: none;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  transform: translateY(100%);
+  transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+}
+
+.frame[data-mode='mobile'][data-details-open] .detailsCol {
+  transform: translateY(0);
+}
+
+/* Scrims sit above the center column and below the drawer (15) / sheet (25);
+   the overlay layer (20) keeps its pointer-events-none pass-through above the
+   drawer, so toasts and status pills stay reachable over it. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+.sheetScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: var(--dsw-alias-bg-mask-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-mode='mobile'] .sidebarCol,
+  .frame[data-mode='mobile'] .detailsCol {
+    transition: none;
+  }
+}
