@@ -216,23 +216,37 @@
   flex: none;
 }
 
-/* Trailing action buttons surface on hover only (figma 27:4668 / 27:4656):
-   bare 16px glyphs, gap 12, tertiary grey. */
+/* Trailing action buttons (figma 27:4668 / 27:4656): bare 16px glyphs,
+   gap 12, tertiary grey. Visible by default so coarse pointers reach them;
+   fine pointers surface them on hover only (web-styling.md interaction
+   capability rule). An open row menu pins them regardless of pointer. */
 .rowActions {
   flex: none;
-  display: none;
+  display: inline-flex;
   align-items: center;
   gap: 12px;
 }
 
-.projectRow:hover .rowActions,
-.sessionRow:hover .rowActions,
+@media (hover: hover) and (pointer: fine) {
+  .rowActions {
+    display: none;
+  }
+
+  .projectRow:hover .rowActions,
+  .sessionRow:hover .rowActions {
+    display: inline-flex;
+  }
+
+  .sessionRow:hover .time {
+    display: none;
+  }
+}
+
 .projectRow.menuOpen .rowActions,
 .sessionRow.menuOpen .rowActions {
   display: inline-flex;
 }
 
-.sessionRow:hover .time,
 .sessionRow.menuOpen .time {
   display: none;
 }

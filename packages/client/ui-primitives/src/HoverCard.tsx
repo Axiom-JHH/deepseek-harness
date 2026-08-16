@@ -1,4 +1,6 @@
-// HoverCard: delayed hover-preview card portaled to document.body.
+// HoverCard: delayed hover-preview card portaled to document.body. Touch
+// pointers open it with a tap instead of a dwell (web-styling.md interaction
+// capability rule); the press itself still dismisses an open card.
 // Same portal mechanics as Menu: the wrapper span supplies the anchor rect,
 // the card is fixed-positioned at its right edge and repositions on
 // scroll/resize while open. The card is reachable: it takes pointer events,
@@ -48,6 +50,13 @@ export function HoverCard({
   const copyEpochRef = useRef(0)
   const copyingRef = useRef(false)
   const mountedRef = useRef(true)
+  // Pointer type of the last press: touch taps open the card on click, while
+  // mouse clicks keep their anchor semantics (row select, menu trigger). */
+  const lastPointerType = useRef('')
+  // A touch press that dismissed an open card marks the paired click so it
+  // does not immediately re-open (React flushes discrete events between
+  // pointerdown and click, so the click closure already sees open === false).
+  const pressClosedRef = useRef(false)
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const [copied, setCopied] = useState(false)
@@ -202,10 +211,23 @@ export function HoverCard({
       // child of the wrapper — but a press there starts a selection, so the
       // card must stay mounted under it (and the browser's click with it).
       onPointerDownCapture={(e) => {
+        lastPointerType.current = e.pointerType
         if (cardRef.current?.contains(e.target as Node)) return
         clearTimer()
         cancelClose()
+        if (e.pointerType === 'touch' && open) pressClosedRef.current = true
         close()
+      }}
+      // Touch taps toggle the card: the press above dismissed an open card,
+      // and the paired click consumes that mark instead of re-opening.
+      onClick={() => {
+        if (lastPointerType.current !== 'touch') return
+        cancelClose()
+        if (pressClosedRef.current) {
+          pressClosedRef.current = false
+          return
+        }
+        if (!open) setOpen(true)
       }}
     >
       {anchor}

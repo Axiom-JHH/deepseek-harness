@@ -136,10 +136,12 @@
   flex-direction: column;
 }
 
-/* Hover-revealed jump to the trajectory record: a small pill in real flow
-   under the expanded body's bottom-left corner (it reserves its line, so
-   revealing never shifts layout); revealed by hovering anywhere on the tool
-   call — title row included — or by keyboard focus. */
+/* Jump to the trajectory record: a small pill in real flow under the
+   expanded body's bottom-left corner (it reserves its line, so revealing
+   never shifts layout). Visible by default so coarse pointers reach it; fine
+   pointers reveal it on hover anywhere on the tool call — title row included
+   — and keyboard focus always shows it (web-styling.md interaction
+   capability rule). */
 .inspectButton {
   display: inline-flex;
   align-self: flex-start;
@@ -156,11 +158,19 @@
   font-size: 11px;
   line-height: 16px;
   cursor: pointer;
-  opacity: 0;
   transition: opacity 100ms ease;
 }
 
-.root:hover .inspectButton,
+@media (hover: hover) and (pointer: fine) {
+  .inspectButton {
+    opacity: 0;
+  }
+
+  .root:hover .inspectButton {
+    opacity: 1;
+  }
+}
+
 .inspectButton:focus-visible {
   opacity: 1;
 }

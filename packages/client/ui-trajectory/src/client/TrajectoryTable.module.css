@@ -274,7 +274,6 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
   content: attr(data-label);
   font: 9px/12px var(--ds-font-family-code);
-  opacity: 0;
   pointer-events: none;
   transform: translateX(-2px);
   transition:
@@ -306,7 +305,20 @@
   background: var(--dsw-alias-state-error-primary);
 }
 
-.requestBoundaryControl:hover::after,
+/* The control label stays visible for coarse pointers; fine pointers
+   reveal it on hover, and keyboard focus always shows it (web-styling.md
+   interaction capability rule). */
+@media (hover: hover) and (pointer: fine) {
+  .requestBoundaryControl::after {
+    opacity: 0;
+  }
+
+  .requestBoundaryControl:hover::after {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .requestBoundaryControl:focus-visible::after {
   opacity: 1;
   transform: translateX(0);
