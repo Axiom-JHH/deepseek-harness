@@ -356,9 +356,7 @@
   margin: 0;
   padding: 12px;
   max-height: min(52vh, 480px);
-@supports (height: 100dvh) {
-  max-height: min(52dvh, 480px);
-}
+
   overflow: auto;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 10px;
@@ -371,6 +369,12 @@
   tab-size: 2;
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+@supports (height: 100dvh) {
+  .viewerCode {
+    max-height: min(52dvh, 480px);
+  }
 }
 
 .error {

@@ -50,9 +50,7 @@
   width: 336px;
   max-width: min(400px, calc(100vw - 32px));
   max-height: min(420px, calc(100vh - 140px));
-@supports (height: 100dvh) {
-  max-height: min(420px, calc(100dvh - 140px));
-}
+
   margin: 0;
   padding: 4px;
   overflow: auto;
@@ -63,6 +61,12 @@
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
   box-shadow: var(--dsw-shadow-lv3);
+}
+
+@supports (height: 100dvh) {
+  .menu {
+    max-height: min(420px, calc(100dvh - 140px));
+  }
 }
 
 .row {
