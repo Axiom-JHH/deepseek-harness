@@ -139,14 +139,15 @@
   bottom: 0;
   left: 0;
   z-index: 20;
-  width: min(280px, 80vw);
-  transform: translateX(-100%);
+  width: 56px;
   border-right: 1px solid var(--dsw-alias-border-l1);
-  transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+  /* The collapsed rail stays on screen as the drawer entry point; opening
+     expands the column into the drawer over the center. */
+  transition: width var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
 
 .frame[data-mode='mobile'][data-drawer-open] .sidebarCol {
-  transform: translateX(0);
+  width: min(280px, 80vw);
 }
 
 .frame[data-mode='mobile'] .detailsCol {
