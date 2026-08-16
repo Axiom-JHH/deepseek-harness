@@ -41,8 +41,8 @@ function gridTracks(page: Page): Promise<number[]> {
     // The first and last tokens are the sidebar and details tracks; the
     // middle token is minmax(...), which contains spaces.
     const tokens = template.trim().split(/\s+/)
-    const first = parseFloat(tokens[0])
-    const last = parseFloat(tokens[tokens.length - 1])
+    const first = parseFloat(tokens[0] ?? '')
+    const last = parseFloat(tokens[tokens.length - 1] ?? '')
     return [Number.isNaN(first) ? -1 : first, 0, Number.isNaN(last) ? -1 : last]
   })
 }
