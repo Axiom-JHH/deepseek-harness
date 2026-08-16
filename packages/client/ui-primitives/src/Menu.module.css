@@ -65,6 +65,9 @@
  * staying short. */
 .scrollable {
   max-height: calc(100vh - 24px);
+@supports (height: 100dvh) {
+  max-height: calc(100dvh - 24px);
+}
 }
 
 .viewport {
