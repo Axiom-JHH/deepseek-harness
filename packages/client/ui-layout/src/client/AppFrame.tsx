@@ -141,8 +141,10 @@ export function AppFrame({
   const sidebarPreference = sidebarCollapsed
     ? 0
     : panels.sidebar === 0 ? SIDEBAR_DEFAULT : panels.sidebar
-  // Mobile skips the concession solve: the sidebar is an off-canvas drawer
-  // and details a bottom sheet, both positioned over the full-width center.
+  // Mobile skips the concession solve: the sidebar is a drawer that opens
+  // over the center (its collapsed rail stays in the first track as the
+  // entry point), and details is a bottom sheet. The center gets everything
+  // past the rail.
   const cols = mobile
     ? { sidebar: 0, center: viewport, details: 0 }
     : computeColumns(viewport, sidebarPreference, detailsSession === undefined ? 0 : panels.details)
@@ -201,7 +203,7 @@ export function AppFrame({
     <div
       ref={frameRef}
       className={css.frame}
-      style={{ gridTemplateColumns: mobile ? '0 minmax(0, 1fr) 0' : `${cols.sidebar}px minmax(0, 1fr) ${cols.details}px` }}
+      style={{ gridTemplateColumns: mobile ? `${SIDEBAR_COLLAPSED}px minmax(0, 1fr) 0` : `${cols.sidebar}px minmax(0, 1fr) ${cols.details}px` }}
       data-mode={mobile ? 'mobile' : undefined}
       data-sidebar-collapsed={sidebarCollapsed || undefined}
       data-drawer-open={drawerOpen || undefined}
