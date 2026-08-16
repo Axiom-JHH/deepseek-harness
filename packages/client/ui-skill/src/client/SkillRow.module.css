@@ -175,11 +175,19 @@
   font-size: 11px;
   line-height: 16px;
   cursor: pointer;
-  opacity: 0;
   transition: opacity 100ms ease;
 }
 
-.card:hover .inspectButton,
+@media (hover: hover) and (pointer: fine) {
+  .inspectButton {
+    opacity: 0;
+  }
+
+  .card:hover .inspectButton {
+    opacity: 1;
+  }
+}
+
 .inspectButton:focus-visible {
   opacity: 1;
 }

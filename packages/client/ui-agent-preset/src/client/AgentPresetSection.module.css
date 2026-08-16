@@ -239,12 +239,23 @@
   font-size: 11px;
   line-height: 17px;
   white-space: nowrap;
-  opacity: 0;
   pointer-events: none;
   transition: opacity .12s;
 }
 
-.iconButton:hover::after,
+/* The tooltip label stays visible for coarse pointers; fine pointers reveal
+   it on hover, and keyboard focus always shows it (web-styling.md
+   interaction capability rule). */
+@media (hover: hover) and (pointer: fine) {
+  .iconButton::after {
+    opacity: 0;
+  }
+
+  .iconButton:hover::after {
+    opacity: 1;
+  }
+}
+
 .iconButton:focus-visible::after {
   opacity: 1;
 }

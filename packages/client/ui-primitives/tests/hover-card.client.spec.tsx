@@ -426,4 +426,30 @@ describe('HoverCard', () => {
     act(() => { vi.advanceTimersByTime(1000) })
     expect(screen.queryByText('card body')).toBeNull()
   })
+
+  it('a touch tap opens the card without the dwell', () => {
+    const { wrapper } = mount()
+    fireEvent.pointerDown(wrapper, { pointerType: 'touch' })
+    fireEvent.click(wrapper)
+    expect(screen.getByText('card body')).toBeTruthy()
+  })
+
+  it('a touch tap on an open card dismisses it, and the click does not re-open', () => {
+    const { wrapper, anchor } = mount()
+    fireEvent.pointerDown(wrapper, { pointerType: 'touch' })
+    fireEvent.click(wrapper)
+    expect(screen.getByText('card body')).toBeTruthy()
+    // The press dismisses; the paired click must not immediately re-open.
+    fireEvent.pointerDown(anchor, { pointerType: 'touch' })
+    expect(screen.queryByText('card body')).toBeNull()
+    fireEvent.click(anchor)
+    expect(screen.queryByText('card body')).toBeNull()
+  })
+
+  it('a mouse click keeps the anchor semantics and does not open the card', () => {
+    const { wrapper } = mount()
+    fireEvent.pointerDown(wrapper, { pointerType: 'mouse' })
+    fireEvent.click(wrapper)
+    expect(screen.queryByText('card body')).toBeNull()
+  })
 })
