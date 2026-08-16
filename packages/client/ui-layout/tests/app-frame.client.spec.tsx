@@ -402,7 +402,7 @@ describe('AppFrame — mobile mode', () => {
     frameWidth = 390
     const { frame, slotCalls } = mountFrame()
     expect(frame.getAttribute('data-mode')).toBe('mobile')
-    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+    expect(frame.style.gridTemplateColumns).toBe(`${SIDEBAR_COLLAPSED}px minmax(0, 1fr) 0`)
     expect(frame.hasAttribute('data-drawer-open')).toBe(false)
     expect(frame.querySelectorAll('[class*="handle"]')).toHaveLength(0)
     const sidebar = slotCalls.find(c => c.key === 'sidebar')!.props as { collapsed: boolean; mode: string }
@@ -417,7 +417,7 @@ describe('AppFrame — mobile mode', () => {
     act(() => { instance.actions.toggleSidebar() })
     expect(frame.getAttribute('data-drawer-open')).toBe('true')
     // The drawer is fixed-positioned: the grid keeps the full-width center.
-    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+    expect(frame.style.gridTemplateColumns).toBe(`${SIDEBAR_COLLAPSED}px minmax(0, 1fr) 0`)
   })
 
   it('scrim tap closes the drawer; Escape closes it too', () => {
@@ -439,7 +439,7 @@ describe('AppFrame — mobile mode', () => {
     act(() => { instance.actions.openDetails() })
     expect(frame.getAttribute('data-details-open')).toBe('true')
     expect(container.querySelector('[class*="sheetScrim"]')).not.toBeNull()
-    expect(frame.style.gridTemplateColumns).toBe('0 minmax(0, 1fr) 0')
+    expect(frame.style.gridTemplateColumns).toBe(`${SIDEBAR_COLLAPSED}px minmax(0, 1fr) 0`)
     act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })) })
     expect(frame.hasAttribute('data-details-open')).toBe(false)
   })
