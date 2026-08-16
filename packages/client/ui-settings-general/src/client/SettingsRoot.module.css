@@ -76,9 +76,7 @@
   display: flex;
   width: 800px;
   height: min(800px, calc(100vh - 48px));
-@supports (height: 100dvh) {
-  height: min(800px, calc(100dvh - 48px));
-}
+
   max-width: calc(100vw - 48px);
   border-radius: 24px;
   overflow: hidden;
@@ -91,6 +89,12 @@
      styles/scrollbar.css for the rebinding contract). */
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+@supports (height: 100dvh) {
+  .panel {
+    height: min(800px, calc(100dvh - 48px));
+  }
 }
 
 /* Nav rail (figma .Setting-nav 501:29958): 188 wide, pad (12,22,12,0),

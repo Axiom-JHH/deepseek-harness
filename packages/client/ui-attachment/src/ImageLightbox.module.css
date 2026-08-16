@@ -21,13 +21,17 @@
   position: relative;
   max-width: min(100%, 1600px);
   max-height: calc(100vh - 80px);
-@supports (height: 100dvh) {
-  max-height: calc(100dvh - 80px);
-}
+
   object-fit: contain;
   border-radius: 12px;
   background: var(--dsw-specific-input-major);
   box-shadow: var(--dsw-shadow-lv3);
+}
+
+@supports (height: 100dvh) {
+  .image {
+    max-height: calc(100dvh - 80px);
+  }
 }
 
 .close {

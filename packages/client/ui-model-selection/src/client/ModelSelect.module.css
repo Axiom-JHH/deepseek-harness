@@ -71,9 +71,7 @@
   flex-direction: column;
   width: min(240px, calc(100vw - 32px));
   max-height: min(360px, calc(100vh - 96px));
-@supports (height: 100dvh) {
-  max-height: min(360px, calc(100dvh - 96px));
-}
+
   overflow: hidden;
   padding: 4px;
   /* Surface tokens match the Menu primitive card (ui-primitives
@@ -90,6 +88,12 @@
      styles/scrollbar.css for the rebinding contract). */
   --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
   --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+@supports (height: 100dvh) {
+  .menu {
+    max-height: min(360px, calc(100dvh - 96px));
+  }
 }
 
 .status,
