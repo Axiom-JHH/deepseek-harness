@@ -34,3 +34,23 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* Touch base layer: no tap flash, no double-tap zoom delay on interactive
+   controls, and no rubber-band overscroll on the app shell. Desktop UAs
+   ignore or are unaffected by these declarations. touch-action targets
+   interactive elements only — scroll regions and the frame's drag handles
+   keep their own values (manipulation is not inherited). */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role='button'],
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
