@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PropsRenderSlots, PropsRuntime, PropsStore } from '@deepseek-ai/dsh-client-ui-slots'
-import { computeColumns, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_DEFAULT } from './columns.ts'
+import { computeColumns, modeOf, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_DEFAULT } from './columns.ts'
 import type { createLayoutStore } from './stores.ts'
 import css from './AppFrame.module.css'
 
@@ -135,13 +135,49 @@ export function AppFrame({
   // absorbs the squeeze.
   const narrow = viewport < SIDEBAR_AUTO_COLLAPSE
   useEffect(() => { actions.setNarrow(narrow) }, [actions, narrow])
+  const mode = modeOf(viewport)
+  const mobile = mode === 'mobile'
   const sidebarCollapsed = narrow ? !panels.narrowExpanded : panels.sidebar === 0
   const sidebarPreference = sidebarCollapsed
     ? 0
     : panels.sidebar === 0 ? SIDEBAR_DEFAULT : panels.sidebar
-  const cols = computeColumns(viewport, sidebarPreference, detailsSession === undefined ? 0 : panels.details)
+  // Mobile skips the concession solve: the sidebar is an off-canvas drawer
+  // and details a bottom sheet, both positioned over the full-width center.
+  const cols = mobile
+    ? { sidebar: 0, center: viewport, details: 0 }
+    : computeColumns(viewport, sidebarPreference, detailsSession === undefined ? 0 : panels.details)
   const colsRef = useRef(cols)
   colsRef.current = cols
+
+  // Drawer/sheet presentation (mobile): the drawer is open exactly when the
+  // narrow re-expand override is set, so toggleSidebar's store semantics
+  // carry over unchanged; the details sheet rides the panel preference.
+  const drawerOpen = mobile && !sidebarCollapsed
+  const sheetOpen = mobile && panels.details > 0
+  const drawerRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!drawerOpen) return
+    // Focus moves into the drawer on open and returns to the previously
+    // focused element on close (keyboard-visibility rule, web-styling.md).
+    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    drawerRef.current?.focus()
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') actions.toggleSidebar()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      previouslyFocused?.focus()
+    }
+  }, [drawerOpen, actions])
+  useEffect(() => {
+    if (!sheetOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') actions.closeDetails()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [sheetOpen, actions])
 
   // The drag base is the rendered width captured at drag start (grabbing a
   // concession-clamped panel must not jump back to the stored preference);
@@ -165,20 +201,25 @@ export function AppFrame({
     <div
       ref={frameRef}
       className={css.frame}
-      style={{ gridTemplateColumns: `${cols.sidebar}px minmax(0, 1fr) ${cols.details}px` }}
+      style={{ gridTemplateColumns: mobile ? '0 minmax(0, 1fr) 0' : `${cols.sidebar}px minmax(0, 1fr) ${cols.details}px` }}
+      data-mode={mobile ? 'mobile' : undefined}
       data-sidebar-collapsed={sidebarCollapsed || undefined}
-      data-details-collapsed={cols.details === 0 || undefined}
+      data-drawer-open={drawerOpen || undefined}
+      data-details-collapsed={!mobile && (cols.details === 0 || undefined)}
+      data-details-open={sheetOpen || undefined}
       data-dragging={dragging || undefined}
     >
-      <div className={css.sidebarCol}>
+      <div ref={drawerRef} tabIndex={-1} className={css.sidebarCol}>
         {/* Render-site slot call with live concession output: a closed
             sidebar keeps the mounted slot at the compact-rail width, and the
             component sees its rendered state as owner params decided here
             (collapsed follows the resolved rail, so a derived auto-collapse
-            renders the rail UI too). */}
+            renders the rail UI too). At mobile widths the column is the
+            off-canvas drawer and collapsed flips its open state. */}
         {renderSlot('sidebar', {
           collapsed: sidebarCollapsed,
           width: cols.sidebar,
+          mode,
         })}
       </div>
       <>
@@ -187,15 +228,20 @@ export function AppFrame({
             the shell's own pending rendering. The conversation
             is session-maybe; the strict details entry naturally renders
             empty while no session is current. */}
-        <CenterColumn>{renderSlot('conversation', {})}</CenterColumn>
-        <DetailsColumn>{renderSlot('details', {})}</DetailsColumn>
+        <CenterColumn>{renderSlot('conversation', { mode })}</CenterColumn>
+        <DetailsColumn>{renderSlot('details', { mode })}</DetailsColumn>
       </>
+      {/* Mobile scrims: tap closes the drawer / the details sheet. Pointer
+          events opt in here — the overlay layer below stays click-through. */}
+      {drawerOpen && <div className={css.scrim} onClick={() => actions.toggleSidebar()} aria-hidden="true" />}
+      {sheetOpen && <div className={css.sheetScrim} onClick={() => actions.closeDetails()} aria-hidden="true" />}
       <div className={css.overlayLayer} data-shell-overlay>
         {renderSlot('shell.overlay', {})}
       </div>
-      {/* The collapsed rail is fixed-width: no resize handle while closed. */}
-      {!sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
-      {cols.details > 0 && <DragHandle side="details" left={viewport - cols.details} onStart={onDetailsStart} onDrag={onDetailsDrag} onEnd={onDragEnd} />}
+      {/* Drag handles are desktop/tablet-only: mobile drawer and sheet widths
+          are fixed by their constants. */}
+      {!mobile && !sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
+      {!mobile && cols.details > 0 && <DragHandle side="details" left={viewport - cols.details} onStart={onDetailsStart} onDrag={onDetailsDrag} onEnd={onDragEnd} />}
     </div>
   )
 }
