@@ -3,6 +3,12 @@ CLAUDE.local.md
 node_modules/
 lib/
 *.tsbuildinfo
+# Stray per-file tsc emits (`tsc <file>` without outDir writes next to source).
+# `.d.ts` is intentionally NOT matched: hand-written shim declarations
+# (`css-modules.d.ts`, `env.d.ts`, ...) are tracked source in many packages.
+**/src/*.js
+**/src/*.js.map
+**/src/*.d.ts.map
 pnpm-debug.log
 .pnpm-store/
 .cache/
