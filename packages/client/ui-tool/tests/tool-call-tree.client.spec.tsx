@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** ToolCallTree-owned root/subcall markers and selection projection. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import type { ConversationSnapshot, ToolResultNode } from '@deepseek-ai/dsh-client-runtime/client'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
@@ -21,6 +21,8 @@ const root = (callId: string, call: ToolResultNode['call']): ToolResultNode => (
 function props(
   block: ToolResultNode,
   selectedCallId?: string,
+  openDetails = vi.fn(),
+  turnSeq?: number,
 ): ToolTreeProps {
   const snapshot = {} as ConversationSnapshot
   const useSession = ((selector: (value: ConversationSnapshot) => unknown) => selector(snapshot)) as ToolTreeProps['useSession']
@@ -35,11 +37,14 @@ function props(
       id: block.callId,
       target: 'chat',
       anchorSeq: block.seq,
-      location: { kind: 'session' },
+      location: turnSeq === undefined
+        ? { kind: 'session' }
+        : { kind: 'turn', turn: { turn: turnSeq } },
       visibility: 'visible',
       data: { root: block },
     },
     selectedCallId,
+    openDetails,
     openFile: vi.fn(),
     inspectCall: vi.fn(),
     forkAt: vi.fn(),
@@ -77,5 +82,31 @@ describe('ToolCallTree', () => {
     expect(view.container.querySelector('[data-chat-call-id="parent:code:1"]')?.hasAttribute('data-selected')).toBe(false)
     expect(view.container.querySelector('[data-chat-call-id="parent:code:1:code:1"]')?.getAttribute('data-selected')).toBe('true')
     expect(nests).toHaveLength(2)
+  })
+
+  it('card click opens details for that call with its turn', () => {
+    const block = root('w1', null)
+    const openDetails = vi.fn()
+    const view = render(<ToolCallTree {...props(block, undefined, openDetails, 2)} />)
+    fireEvent.click(view.container.querySelector('[data-chat-call-id="w1"]')!)
+    expect(openDetails).toHaveBeenCalledWith({ turnSeq: 2, callId: 'w1' })
+  })
+
+  it('clicking a nested call row targets the nested call, not the parent', () => {
+    const leaf = root('child', { name: 'read', argsRaw: '{}' })
+    const block = { ...root('parent', { name: 'run_code', argsRaw: '{}' }), subCalls: [leaf] }
+    const openDetails = vi.fn()
+    const view = render(<ToolCallTree {...props(block, undefined, openDetails, 2)} />)
+    fireEvent.click(view.container.querySelector('[data-chat-call-id="child"]')!)
+    expect(openDetails).toHaveBeenCalledTimes(1)
+    expect(openDetails).toHaveBeenCalledWith({ turnSeq: 2, callId: 'child' })
+  })
+
+  it('card click without a resolved turn stays inert', () => {
+    const block = root('w1', null)
+    const openDetails = vi.fn()
+    const view = render(<ToolCallTree {...props(block)} />)
+    fireEvent.click(view.container.querySelector('[data-chat-call-id="w1"]')!)
+    expect(openDetails).not.toHaveBeenCalled()
   })
 })
