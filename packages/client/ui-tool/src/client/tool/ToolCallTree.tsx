@@ -1,6 +1,6 @@
 /** Root/subcall Tool composition with one keyed atomic dispatch path. */
 import { memo, useMemo, type ReactNode } from 'react'
-import type { ToolCallBlock } from '@deepseek-ai/dsh-client-runtime/client'
+import type { ConversationLocation, ToolCallBlock } from '@deepseek-ai/dsh-client-runtime/client'
 import type { ToolCallOwnerProps, ToolTreeProps } from '../contract/slots.ts'
 import { GenericToolCard } from './toolviews/GenericToolCard.tsx'
 import css from './ToolCallTree.module.css'
@@ -10,16 +10,33 @@ function callName(node: ToolCallBlock): string {
   return 'kind' in node ? node.call?.name ?? '' : node.name
 }
 
+/** The owning turn number of a node location, when it resolves to one. */
+function turnOf(location: ConversationLocation): number | undefined {
+  if (location.kind === 'turn') return location.turn.turn
+  if (location.kind === 'step') return location.turn.turn
+  return undefined
+}
+
 /** One atomic call dispatched through the Tool-owned keyed slot. */
 const ToolCall = memo(function ToolCall({
-  renderSlot, callId, toolName, block, openFile, selected, cwd, inspectCall, t, children,
-}: Pick<ToolTreeProps, 'renderSlot' | 'openFile' | 'cwd' | 'inspectCall' | 't'> & {
+  renderSlot, callId, toolName, block, openFile, selected, cwd, inspectCall, openDetails, turnSeq, t, children,
+}: Pick<ToolTreeProps, 'renderSlot' | 'openFile' | 'cwd' | 'inspectCall' | 'openDetails' | 't'> & {
   callId: string
   toolName: string
   block: ToolCallBlock
   selected: boolean
+  turnSeq: number | undefined
   children?: ReactNode
 }) {
+  // Card-level details entry: tapping the call body (not a nested call row or
+  // an interactive control) selects this call in the details panel.
+  const onCardClick = (e: React.MouseEvent<HTMLDivElement>): void => {
+    const target = e.target as HTMLElement
+    if (target.closest('[data-chat-call-id]') !== e.currentTarget) return
+    if (target.closest('button, a, [role="button"]') !== null) return
+    if (turnSeq === undefined) return
+    openDetails({ turnSeq, callId })
+  }
   const owner: ToolCallOwnerProps = useMemo(() => ({
     callId,
     toolName,
@@ -34,6 +51,7 @@ const ToolCall = memo(function ToolCall({
       data-chat-anchor-key={`call:${callId}`}
       data-chat-call-id={callId}
       data-selected={selected || undefined}
+      onClick={onCardClick}
     >
       {renderSlot('tool.call.toolview', owner, {
         entryKey: toolName,
@@ -45,9 +63,10 @@ const ToolCall = memo(function ToolCall({
 })
 
 const ToolCallBranch = memo(function ToolCallBranch({
-  renderSlot, block, selectedCallId, cwd, openFile, inspectCall, t,
-}: Pick<ToolTreeProps, 'renderSlot' | 'selectedCallId' | 'cwd' | 'openFile' | 'inspectCall' | 't'> & {
+  renderSlot, block, selectedCallId, cwd, openFile, inspectCall, openDetails, turnSeq, t,
+}: Pick<ToolTreeProps, 'renderSlot' | 'selectedCallId' | 'cwd' | 'openFile' | 'inspectCall' | 'openDetails' | 't'> & {
   block: ToolCallBlock
+  turnSeq: number | undefined
 }) {
   return (
     <ToolCall
@@ -59,6 +78,8 @@ const ToolCallBranch = memo(function ToolCallBranch({
       selected={block.callId === selectedCallId}
       cwd={cwd}
       inspectCall={inspectCall}
+      openDetails={openDetails}
+      turnSeq={turnSeq}
       t={t}
     >
       {block.subCalls.length > 0 ? (
@@ -72,6 +93,8 @@ const ToolCallBranch = memo(function ToolCallBranch({
               cwd={cwd}
               openFile={openFile}
               inspectCall={inspectCall}
+              openDetails={openDetails}
+              turnSeq={turnSeq}
               t={t}
             />
           ))}
@@ -88,9 +111,10 @@ const ToolCallBranch = memo(function ToolCallBranch({
  * @returns the Tool call tree.
  */
 export function ToolCallTree({
-  renderSlot, node, selectedCallId, cwd, openFile, inspectCall, t,
+  renderSlot, node, selectedCallId, cwd, openFile, inspectCall, openDetails, t,
 }: ToolTreeProps) {
   const block = node.data.root
+  const turnSeq = turnOf(node.location)
   return (
     <ToolCallBranch
       renderSlot={renderSlot}
@@ -99,6 +123,8 @@ export function ToolCallTree({
       cwd={cwd}
       openFile={openFile}
       inspectCall={inspectCall}
+      openDetails={openDetails}
+      turnSeq={turnSeq}
       t={t}
     />
   )
