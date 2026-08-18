@@ -1,0 +1,3 @@
+name: 锚定标准模式（实验）
+description: 两阶段实验 preset：首请求锚定 Minimal 表面（两个 RL 工具 + 官方 persona），首个工具调用后展开完整 Standard 目录。机制已实测；行为主张为社区测量，未在仓库内复现。
+order: 5

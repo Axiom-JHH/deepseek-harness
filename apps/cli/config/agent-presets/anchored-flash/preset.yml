@@ -1,0 +1,3 @@
+name: 锚定 Flash 模式（实验）
+description: 两阶段实验 preset（Flash 变体）：首请求仅锚定 w7 weak 路由 persona（分类 + 回忆 + 防跑题 + 深度-收敛），工具目录保持完整可见（Flash 对目录免疫）；首个工具调用后回到 Standard persona。机制已实测；分数主张待 DeepSWE 级 A/B 验证。
+order: 6
